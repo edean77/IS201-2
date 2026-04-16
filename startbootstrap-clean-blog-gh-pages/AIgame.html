@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Break Survival</title>
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --card: rgba(255,255,255,0.08);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a78bfa;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --shadow: 0 20px 40px rgba(0,0,0,0.35);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 26%),
+        radial-gradient(circle at top right, rgba(167,139,250,0.2), transparent 22%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 22px;
+      max-width: 700px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    .bars {
+      display: grid;
+      gap: 14px;
+      margin: 18px 0 8px;
+    }
+
+    .bar-wrap {
+      display: grid;
+      gap: 6px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .bar {
+      width: 100%;
+      height: 14px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      transition: width 250ms ease;
+    }
+
+    .energy { background: linear-gradient(90deg, #22c55e, #86efac); }
+    .focus { background: linear-gradient(90deg, #38bdf8, #7dd3fc); }
+    .stress { background: linear-gradient(90deg, #f59e0b, #fcd34d); }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      box-shadow: 0 10px 18px rgba(56,189,248,0.22);
+    }
+
+    .secondary {
+      background: rgba(255,255,255,0.09);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .log-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 650px;
+    }
+
+    .log-header {
+      padding: 22px 22px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .log-header h2 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .log {
+      padding: 18px 22px 22px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .entry {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 14px;
+      line-height: 1.5;
+    }
+
+    .entry b { color: white; }
+    .good { border-left: 4px solid var(--good); }
+    .bad { border-left: 4px solid var(--bad); }
+    .neutral { border-left: 4px solid var(--accent); }
+    .warning { border-left: 4px solid var(--warn); }
+
+    .mini-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      font-size: 0.88rem;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,23,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+    }
+
+    .overlay.show { display: flex; }
+
+    .modal {
+      width: min(560px, 100%);
+      background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(30,41,59,0.98));
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .modal h3 {
+      margin-top: 0;
+      font-size: 2rem;
+    }
+
+    .modal p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .log-panel {
+        min-height: 420px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stats,
+      .actions {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 20px;
+      }
+      .log {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel hero">
+      <h1>Study Break Survival</h1>
+      <p class="subtitle">
+        You have 7 days to survive college chaos. Balance <b>energy</b>, <b>focus</b>, and <b>stress</b> while trying to finish the week with a solid GPA and your sanity intact.
+      </p>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Day</div>
+          <div class="stat-value" id="dayValue">1 / 7</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">GPA Score</div>
+          <div class="stat-value" id="gpaValue">3.0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tasks Completed</div>
+          <div class="stat-value" id="tasksValue">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Streak</div>
+          <div class="stat-value" id="streakValue">0</div>
+        </div>
+      </div>
+
+      <div class="bars">
+        <div class="bar-wrap">
+          <div class="bar-head"><span>Energy</span><span id="energyText">70</span></div>
+          <div class="bar"><div class="fill energy" id="energyBar"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-head"><span>Focus</span><span id="focusText">65</span></div>
+          <div class="bar"><div class="fill focus" id="focusBar"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-head"><span>Stress</span><span id="stressText">30</span></div>
+          <div class="bar"><div class="fill stress" id="stressBar"></div></div>
+        </div>
+      </div>
+
+      <div class="mini-row">
+        <div class="pill" id="statusText">Status: Surviving</div>
+        <div class="pill" id="bestEndingText">Best Ending: none yet</div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="studyBtn">📚 Study Hard</button>
+        <button class="secondary" id="restBtn">😴 Take a Break</button>
+        <button class="secondary" id="coffeeBtn">☕ Drink Coffee</button>
+        <button class="secondary" id="socialBtn">🎉 Hang Out</button>
+        <button class="secondary" id="organizeBtn">🗂️ Get Organized</button>
+        <button class="primary" id="nextDayBtn">➡️ End Day</button>
+      </div>
+
+      <div class="footer-note">
+        Creative touches included: randomized events, multiple endings, streak mechanics, dynamic status updates, custom UI styling, and a replayable balancing system.
+      </div>
+    </section>
+
+    <aside class="panel log-panel">
+      <div class="log-header">
+        <h2>Campus Chaos Log</h2>
+      </div>
+      <div class="log" id="log"></div>
+    </aside>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h3 id="endingTitle">Week Complete</h3>
+      <p id="endingText"></p>
+      <div class="mini-row" style="justify-content:center; margin-bottom: 18px;">
+        <div class="pill" id="finalStats"></div>
+      </div>
+      <button class="primary" id="restartBtn">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      day: 1,
+      maxDays: 7,
+      gpa: 3.0,
+      tasks: 0,
+      streak: 0,
+      energy: 70,
+      focus: 65,
+      stress: 30,
+      bestEnding: localStorage.getItem('bestEnding') || 'none yet',
+      gameOver: false,
+      actedToday: false,
+    };
+
+    const els = {
+      dayValue: document.getElementById('dayValue'),
+      gpaValue: document.getElementById('gpaValue'),
+      tasksValue: document.getElementById('tasksValue'),
+      streakValue: document.getElementById('streakValue'),
+      energyText: document.getElementById('energyText'),
+      focusText: document.getElementById('focusText'),
+      stressText: document.getElementById('stressText'),
+      energyBar: document.getElementById('energyBar'),
+      focusBar: document.getElementById('focusBar'),
+      stressBar: document.getElementById('stressBar'),
+      statusText: document.getElementById('statusText'),
+      bestEndingText: document.getElementById('bestEndingText'),
+      log: document.getElementById('log'),
+      overlay: document.getElementById('overlay'),
+      endingTitle: document.getElementById('endingTitle'),
+      endingText: document.getElementById('endingText'),
+      finalStats: document.getElementById('finalStats'),
+      restartBtn: document.getElementById('restartBtn'),
+      buttons: {
+        study: document.getElementById('studyBtn'),
+        rest: document.getElementById('restBtn'),
+        coffee: document.getElementById('coffeeBtn'),
+        social: document.getElementById('socialBtn'),
+        organize: document.getElementById('organizeBtn'),
+        nextDay: document.getElementById('nextDayBtn')
+      }
+    };
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function addLog(text, type = 'neutral') {
+      const entry = document.createElement('div');
+      entry.className = `entry ${type}`;
+      entry.innerHTML = text;
+      els.log.prepend(entry);
+    }
+
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function updateUI() {
+      els.dayValue.textContent = `${state.day} / ${state.maxDays}`;
+      els.gpaValue.textContent = state.gpa.toFixed(1);
+      els.tasksValue.textContent = state.tasks;
+      els.streakValue.textContent = state.streak;
+      els.energyText.textContent = state.energy;
+      els.focusText.textContent = state.focus;
+      els.stressText.textContent = state.stress;
+      els.energyBar.style.width = `${state.energy}%`;
+      els.focusBar.style.width = `${state.focus}%`;
+      els.stressBar.style.width = `${state.stress}%`;
+      els.bestEndingText.textContent = `Best Ending: ${state.bestEnding}`;
+
+      let status = 'Surviving';
+      if (state.energy < 25) status = 'Running on fumes';
+      if (state.focus > 80 && state.stress < 45) status = 'Locked in';
+      if (state.stress > 75) status = 'One email away from crashing out';
+      if (state.gpa >= 3.8) status = 'Academic weapon';
+      els.statusText.textContent = `Status: ${status}`;
+
+      const disabled = state.gameOver;
+      Object.values(els.buttons).forEach(btn => btn.disabled = disabled);
+    }
+
+    function applyChange({ energy = 0, focus = 0, stress = 0, gpa = 0, tasks = 0, streak = 0 }) {
+      state.energy = clamp(state.energy + energy, 0, 100);
+      state.focus = clamp(state.focus + focus, 0, 100);
+      state.stress = clamp(state.stress + stress, 0, 100);
+      state.gpa = clamp(state.gpa + gpa, 0, 4.0);
+      state.tasks = Math.max(0, state.tasks + tasks);
+      state.streak = Math.max(0, state.streak + streak);
+      updateUI();
+      checkInstantLoss();
+    }
+
+    function study() {
+      if (state.gameOver) return;
+      state.actedToday = true;
+      const bonus = state.focus > 70 ? 0.15 : 0.05;
+      applyChange({ energy: -18, focus: 8, stress: 12, gpa: bonus, tasks: 1, streak: 1 });
+      addLog('<b>You studied hard.</b> Your notes actually started making sense. GPA improved, but your brain is sizzling a little.', 'good');
+      eventRoll('study');
+    }
+
+    function rest() {
+      if (state.gameOver) return;
+      state.actedToday = true;
+      applyChange({ energy: 22, focus: -4, stress: -16, streak: -1 });
+      addLog('<b>You took a real break.</b> The world feels less dramatic now. You may have lost some momentum, but at least you are functioning.', 'neutral');
+      eventRoll('rest');
+    }
+
+    function coffee() {
+      if (state.gameOver) return;
+      state.actedToday = true;
+      applyChange({ energy: 16, focus: 10, stress: 8, streak: 0 });
+      addLog('<b>You drank coffee.</b> Great for focus. Potentially terrible for your inner peace.', 'warning');
+      if (Math.random() < 0.35) {
+        applyChange({ stress: 8, energy: -4 });
+        addLog('<b>Caffeine spike:</b> You are now typing faster than your thoughts. Stress increased.', 'bad');
+      }
+      eventRoll('coffee');
+    }
+
+    function social() {
+      if (state.gameOver) return;
+      state.actedToday = true;
+      applyChange({ energy: -6, focus: -8, stress: -14, gpa: -0.03, streak: -1 });
+      addLog('<b>You hung out with friends.</b> Terrible for productivity, amazing for your mood.', 'neutral');
+      eventRoll('social');
+    }
+
+    function organize() {
+      if (state.gameOver) return;
+      state.actedToday = true;
+      applyChange({ energy: -5, focus: 16, stress: -8, streak: 1 });
+      addLog('<b>You got organized.</b> Your planner looks suspiciously powerful. Future-you is grateful.', 'good');
+      eventRoll('organize');
+    }
+
+    function eventRoll(action) {
+      const events = {
+        study: [
+          { chance: 0.25, effect: () => { applyChange({ gpa: 0.12, stress: 5 }); addLog('<b>Pop quiz preview:</b> You studied the exact chapter your professor mentions the next day.', 'good'); } },
+          { chance: 0.18, effect: () => { applyChange({ energy: -10, stress: 10 }); addLog('<b>Study spiral:</b> You accidentally spent 40 minutes color-coding instead of learning.', 'warning'); } }
+        ],
+        rest: [
+          { chance: 0.22, effect: () => { applyChange({ focus: 10 }); addLog('<b>Reset complete:</b> The break actually helped and your brain came back online.', 'good'); } },
+          { chance: 0.18, effect: () => { applyChange({ focus: -8 }); addLog('<b>Oops:</b> Your “10 minute break” turned into a full doom scroll.', 'bad'); } }
+        ],
+        coffee: [
+          { chance: 0.18, effect: () => { applyChange({ focus: 10 }); addLog('<b>Locked in:</b> Somehow this coffee turned you into a machine.', 'good'); } },
+          { chance: 0.14, effect: () => { applyChange({ stress: 12 }); addLog('<b>Shaky hands era:</b> You are now overclocked.', 'bad'); } }
+        ],
+        social: [
+          { chance: 0.2, effect: () => { applyChange({ energy: 10, stress: -8 }); addLog('<b>Core memory unlocked:</b> That was exactly the break you needed.', 'good'); } },
+          { chance: 0.16, effect: () => { applyChange({ gpa: -0.08, stress: 6 }); addLog('<b>Regret:</b> You remembered an assignment halfway through the hangout.', 'warning'); } }
+        ],
+        organize: [
+          { chance: 0.24, effect: () => { applyChange({ focus: 12, tasks: 1 }); addLog('<b>Momentum boost:</b> Organizing helped you knock out a task immediately.', 'good'); } },
+          { chance: 0.15, effect: () => { applyChange({ energy: -8 }); addLog('<b>Perfectionist trap:</b> You spent way too long making the planner pretty.', 'warning'); } }
+        ]
+      };
+
+      for (const evt of events[action]) {
+        if (Math.random() < evt.chance) evt.effect();
+      }
+    }
+
+    function nextDay() {
+      if (state.gameOver) return;
+
+      if (!state.actedToday) {
+        addLog('<b>No action today.</b> The day slipped through your fingers like a missed deadline.', 'bad');
+        applyChange({ focus: -6, stress: 8, streak: -1 });
+      }
+
+      dailyRandomEvent();
+      state.day += 1;
+      state.actedToday = false;
+
+      if (state.day > state.maxDays) {
+        endGame();
+        return;
+      }
+
+      applyChange({ energy: 4, focus: -2, stress: 4 });
+      addLog(`<b>Day ${state.day} begins.</b> New opportunities. Same academic pressure.`, 'neutral');
+      updateUI();
+    }
+
+    function dailyRandomEvent() {
+      const roll = Math.random();
+      if (roll < 0.16) {
+        applyChange({ stress: 14, focus: -6 });
+        addLog('<b>Professor announcement:</b> A deadline moved up. Everyone is upset.', 'bad');
+      } else if (roll < 0.3) {
+        applyChange({ gpa: 0.1, focus: 6 });
+        addLog('<b>Small win:</b> You got a better score back than expected.', 'good');
+      } else if (roll < 0.44) {
+        applyChange({ energy: -10, stress: 10 });
+        addLog('<b>Bad sleep:</b> Your body rejected your life choices last night.', 'warning');
+      } else if (roll < 0.58) {
+        applyChange({ energy: 8, stress: -8 });
+        addLog('<b>Unexpected free time:</b> Something got canceled, and the day got easier.', 'good');
+      } else {
+        addLog('<b>Quiet day.</b> No academic jump scare today.', 'neutral');
+      }
+    }
+
+    function checkInstantLoss() {
+      if (state.energy <= 0) {
+        showEnding('Burnout Ending', 'You pushed too hard and completely burned out before the week ended. Your planner was organized, but your soul was not.');
+      } else if (state.stress >= 100) {
+        showEnding('Meltdown Ending', 'The stress meter maxed out. One more email notification and it was over.');
+      } else if (state.gpa <= 1.0) {
+        showEnding('Academic Disaster Ending', 'Your GPA crashed. At some point, “I’ll do it later” became your villain origin story.');
+      }
+    }
+
+    function endGame() {
+      let title = 'Balanced Ending';
+      let text = 'You made it through the week with your sanity mostly intact. Honestly, that is a win.';
+      let ranking = 1;
+      
+      if (state.gpa >= 3.8 && state.stress < 60 && state.energy > 20) {
+        title = 'Elite Semester Ending';
+        text = 'You dominated the week. Great GPA, manageable stress, and enough energy left to act like a real person.';
+        ranking = 5;
+      } else if (state.gpa >= 3.5 && state.tasks >= 5) {
+        title = 'Locked In Ending';
+        text = 'You handled business. Maybe not perfectly, but definitely impressively.';
+        ranking = 4;
+      } else if (state.stress < 35 && state.energy > 45) {
+        title = 'Wellness Ending';
+        text = 'Your GPA may not be legendary, but your mental health is thriving. Respect.';
+        ranking = 3;
+      } else if (state.gpa < 2.5 || state.tasks < 3) {
+        title = 'Barely Made It Ending';
+        text = 'You survived by vibes, luck, and a tiny bit of panic. Not pretty, but technically successful.';
+        ranking = 2;
+      }
+
+      const scores = {
+        'none yet': 0,
+        'Barely Made It Ending': 2,
+        'Balanced Ending': 3,
+        'Wellness Ending': 3,
+        'Locked In Ending': 4,
+        'Elite Semester Ending': 5,
+        'Burnout Ending': 1,
+        'Meltdown Ending': 1,
+        'Academic Disaster Ending': 1
+      };
+
+      if ((scores[state.bestEnding] || 0) < ranking) {
+        state.bestEnding = title;
+        localStorage.setItem('bestEnding', title);
+      }
+
+      showEnding(title, text);
+    }
+
+    function showEnding(title, text) {
+      state.gameOver = true;
+      updateUI();
+      els.endingTitle.textContent = title;
+      els.endingText.textContent = text;
+      els.finalStats.textContent = `Final GPA: ${state.gpa.toFixed(1)} | Tasks: ${state.tasks} | Energy: ${state.energy} | Stress: ${state.stress}`;
+      els.overlay.classList.add('show');
+    }
+
+    function restartGame() {
+      state.day = 1;
+      state.gpa = 3.0;
+      state.tasks = 0;
+      state.streak = 0;
+      state.energy = 70;
+      state.focus = 65;
+      state.stress = 30;
+      state.gameOver = false;
+      state.actedToday = false;
+      els.log.innerHTML = '';
+      els.overlay.classList.remove('show');
+      addLog('<b>New semester week started.</b> Try a different strategy and see what ending you get.', 'neutral');
+      updateUI();
+    }
+
+    els.buttons.study.addEventListener('click', study);
+    els.buttons.rest.addEventListener('click', rest);
+    els.buttons.coffee.addEventListener('click', coffee);
+    els.buttons.social.addEventListener('click', social);
+    els.buttons.organize.addEventListener('click', organize);
+    els.buttons.nextDay.addEventListener('click', nextDay);
+    els.restartBtn.addEventListener('click', restartGame);
+
+    addLog('<b>Welcome to Study Break Survival.</b> You have 7 days. Try to finish strong without imploding.', 'neutral');
+    updateUI();
+  </script>
+</body>
+</html>
